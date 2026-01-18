@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 대시보드 | (주)나르다로지스</title>
+    <style>
+        :root {
+            --primary: #003366;
+            --bg: #f4f7f9;
+        }
+
+        body {
+            font-family: -apple-system, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--primary);
+            color: white;
+            height: 100vh;
+            padding: 30px 20px;
+            position: fixed;
+        }
+
+        .content {
+            margin-left: 250px;
+            padding: 40px;
+            width: calc(100% - 250px);
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #444;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+        }
+
+        .btn-save:hover {
+            opacity: 0.9;
+        }
+
+        .alert {
+            background: #e7f3ff;
+            color: #004085;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        #output {
+            background: #333;
+            color: #fff;
+            padding: 20px;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>관리자 모드</h2>
+        <p>(주)나르다로지스</p>
+        <hr style="opacity: 0.2; margin: 20px 0;">
+        <p style="font-size: 12px; opacity: 0.7;">설정에서 변경한 내용은 아래 [설정 저장 브리핑] 버튼을 누르면 코드로 생성됩니다.</p>
+    </div>
+
+    <div class="content">
+        <h1>콘텐츠 관리</h1>
+        <div class="alert">
+            <strong>안내:</strong> 내용을 수정한 후 하단의 [변경사항 적용 파일 생성] 버튼을 누르세요. 생성된 코드를 <code>js/content.js</code> 파일에 덮어쓰기하면
+            사이트에 반영됩니다.
+        </div>
+
+        <form id="admin-form">
+            <div class="card">
+                <h3>1. 기본 설정</h3>
+                <div class="form-group">
+                    <label>사이트 이름</label>
+                    <input type="text" id="siteName">
+                </div>
+                <div class="form-group">
+                    <label>테마 색상 (Hex)</label>
+                    <input type="color" id="themeColor" style="height: 50px;">
+                </div>
+                <div class="form-group">
+                    <label>로고 텍스트</label>
+                    <input type="text" id="logoText">
+                </div>
+                <div class="form-group">
+                    <label>로고 이미지 경로</label>
+                    <input type="text" id="logoImage">
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>2. 히어로 배너 (메인)</h3>
+                <div class="form-group">
+                    <label>Spline URL</label>
+                    <input type="text" id="splineUrl">
+                </div>
+                <div class="form-group">
+                    <label>메인 타이틀 (\n으로 줄바꿈)</label>
+                    <textarea id="heroTitle"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>서브 타이틀</label>
+                    <input type="text" id="heroSubtitle">
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>3. 회사 소개 & 인사말</h3>
+                <div class="form-group">
+                    <label>인사말 제목</label>
+                    <input type="text" id="greetingTitle">
+                </div>
+                <div class="form-group">
+                    <label>인사말 본문</label>
+                    <textarea id="greetingContent" style="height: 200px;"></textarea>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>4. 연락처 정보</h3>
+                <div class="form-row" style="display: flex; gap: 20px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>대표 휴대전화</label>
+                        <input type="text" id="phone">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>사무실 전화</label>
+                        <input type="text" id="office">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>주소</label>
+                    <input type="text" id="address">
+                </div>
+            </div>
+
+            <button type="button" class="btn-save" onclick="generateJS()">변경사항 적용 파일 생성</button>
+        </form>
+
+        <div id="output-container" style="display: none; margin-top: 40px;">
+            <h3>생성된 코드 (js/content.js 에 복사하세요)</h3>
+            <textarea id="output" style="display: block; width: 100%; height: 400px;"></textarea>
+            <button class="btn-save" style="margin-top: 10px; background: #28a745;" onclick="copyToClipboard()">코드
+                복사하기</button>
+        </div>
+    </div>
+
+    <script src="js/content.js"></script>
+    <script>
+        // Load existing data
+        window.onload = () => {
+            const d = SITE_CONTENT;
+            document.getElementById('siteName').value = d.settings.siteName;
+            document.getElementById('themeColor').value = d.settings.themeColor;
+            document.getElementById('logoText').value = d.settings.logoText;
+            document.getElementById('logoImage').value = d.settings.logoImage;
+            document.getElementById('splineUrl').value = d.hero.splineUrl;
+            document.getElementById('heroTitle').value = d.hero.title;
+            document.getElementById('heroSubtitle').value = d.hero.subtitle;
+            document.getElementById('greetingTitle').value = d.about.greetingTitle;
+            document.getElementById('greetingContent').value = d.about.greetingContent;
+            document.getElementById('phone').value = d.contact.phone;
+            document.getElementById('office').value = d.contact.office;
+            document.getElementById('address').value = d.contact.address;
+        };
+
+        function generateJS() {
+            const d = JSON.parse(JSON.stringify(SITE_CONTENT)); // Deep copy
+
+            d.settings.siteName = document.getElementById('siteName').value;
+            d.settings.themeColor = document.getElementById('themeColor').value;
+            d.settings.logoText = document.getElementById('logoText').value;
+            d.settings.logoImage = document.getElementById('logoImage').value;
+            d.hero.splineUrl = document.getElementById('splineUrl').value;
+            d.hero.title = document.getElementById('heroTitle').value;
+            d.hero.subtitle = document.getElementById('heroSubtitle').value;
+            d.about.greetingTitle = document.getElementById('greetingTitle').value;
+            d.about.greetingContent = document.getElementById('greetingContent').value;
+            d.contact.phone = document.getElementById('phone').value;
+            d.contact.office = document.getElementById('office').value;
+            d.contact.address = document.getElementById('address').value;
+
+            const jsContent = `/**
+ * (주)나르다로지스 웹사이트 콘텐츠 데이터
+ * 이 파일의 내용을 수정하면 웹사이트 전반에 즉시 반영됩니다.
+ */
+const SITE_CONTENT = ${JSON.stringify(d, null, 2)};
+
+if (typeof module !== 'undefined') {
+  module.exports = SITE_CONTENT;
+}`;
+
+            document.getElementById('output').value = jsContent;
+            document.getElementById('output-container').style.display = 'block';
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById("output");
+            copyText.select();
+            document.execCommand("copy");
+            alert("코드가 클립보드에 복사되었습니다. js/content.js 파일에 덮어쓰기 하세요.");
+        }
+    </script>
+</body>
+
+</html>
